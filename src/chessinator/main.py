@@ -1,13 +1,13 @@
 import extract
 import transform
 import load
-import chess.pgn
+from chess import engine
 import duckdb
 
 # create single instance of engine to re-use throughout
-# avoids killing and restarting it which can cause issues 
+# avoids killing and restarting it which can cause issues
 # when trying to process a batch of games
-engine = chess.engine.SimpleEngine.popen_uci("C:/Users/isule/Documents/Code/Python/Training/stockfish/stockfish-windows-x86-64-avx2.exe")
+engine = engine.SimpleEngine.popen_uci("stockfish")
 engine.configure({"Threads": 1, "Hash": 128})
 
 #userinfo and month you want to use for collection of data
@@ -32,5 +32,3 @@ con = duckdb.connect(r"C:\Users\isule\Documents\Code\Python\Training\de\duckdb_c
 load.load_df_to_duckdb(move_table_dict, "fact_moves", con)
 
 con.close()
-
-

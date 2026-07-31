@@ -1,8 +1,3 @@
-# just testing functions here
-
-
-
-
 import requests
 import chess.pgn
 import io
@@ -43,7 +38,7 @@ def total_moves(game):
     pgn_io = io.StringIO(pgn_string)
     game = chess.pgn.read_game(pgn_io)
     board = game.board()
-    move_counter = 0 
+    move_counter = 0
     # this will count all moves played, divide by 2 to get
     # the move count (one move for white and black on each turn)
     # but the last move may just be played by black/white, so using ceil to get
@@ -65,15 +60,15 @@ def endgame_reached(game):
     pgn_io = io.StringIO(pgn_string)
     game = chess.pgn.read_game(pgn_io)
     board = game.board()
-    
+
     move_counter = 0
     for move in game.mainline_moves():
         board.push(move)
         move_counter += 1
 
-        #piece_map creates a dictionary with the keys being 
+        #piece_map creates a dictionary with the keys being
         # numbers between 0 and 63(for each square on the board)
-        # and the values being another dictionary, which then has 
+        # and the values being another dictionary, which then has
         # the piece type, color etc. as its values
         # so can interate through all the values in the piece_map dict
         # and then for each one, we add 1 if the type is queen
@@ -81,7 +76,7 @@ def endgame_reached(game):
         piece_map = board.piece_map()
         num_queens = sum(1 for p in piece_map.values() if p.piece_type == chess.QUEEN)
 
-        if num_queens == 0: 
+        if num_queens == 0:
             return [True, math.ceil(move_counter/2), move_counter]
     return [False, 0, 0]
 
@@ -96,7 +91,7 @@ def endgame_reached(game):
 
 def endgame_reached_eval(game):
     engine_location = "C:/Users/isule/Documents/Code/Python/Training/stockfish/stockfish-windows-x86-64-avx2.exe"
-  
+
     endgame_info = endgame_reached(game)
     if endgame_info[0] == False:
         return None
@@ -106,7 +101,7 @@ def endgame_reached_eval(game):
         pgn_io = io.StringIO(pgn_string)
         game = chess.pgn.read_game(pgn_io)
         board = game.board()
-        move_counter = 0 
+        move_counter = 0
         for move in game.mainline_moves():
             board.push(move)
             move_counter += 1
@@ -121,8 +116,8 @@ def endgame_reached_eval(game):
                     return score.white().mate()  # mate in N (negative for black winning)
                 else:
                     return score.white().score()  # centipawns (negative for black winning)
-              
-              
+
+
 # seems to be returning right result - success!
 # print(endgame_reached_eval(fetch_month_games(username, year, month, headers)[0]))
 # print(endgame_reached_eval(fetch_month_games(username, year, month, headers)[1]))
