@@ -12,13 +12,13 @@ def player_result(game, username):
         return game["black"]["result"]
     else:
         return "player of interest not played this game/not found"
-    
+
 def total_moves(game):
     pgn_string = game["pgn"]
     pgn_io = io.StringIO(pgn_string)
     game = chess.pgn.read_game(pgn_io)
     board = game.board()
-    move_counter = 0 
+    move_counter = 0
     # this will count all moves played, divide by 2 to get
     # the move count (one move for white and black on each turn)
     # but the last move may just be played by black/white, so using ceil to get
@@ -27,7 +27,7 @@ def total_moves(game):
         move_counter += 1
     return math.ceil(move_counter/2)
 
-# function to determine if both queens went off the board at 
+# function to determine if both queens went off the board at
 # some point in the game, this is what I'm using to define endgame
 # to keep it simple,also returns the move where this happened
 def endgame_reached(game):
@@ -35,15 +35,15 @@ def endgame_reached(game):
     pgn_io = io.StringIO(pgn_string)
     game = chess.pgn.read_game(pgn_io)
     board = game.board()
-    
+
     move_counter = 0
     for move in game.mainline_moves():
         board.push(move)
         move_counter += 1
 
-        #piece_map creates a dictionary with the keys being 
+        #piece_map creates a dictionary with the keys being
         # numbers between 0 and 63(for each square on the board)
-        # and the values being another dictionary, which then has 
+        # and the values being another dictionary, which then has
         # the piece type, color etc. as its values
         # so can interate through all the values in the piece_map dict
         # and then for each one, we add 1 if the type is queen
@@ -51,7 +51,7 @@ def endgame_reached(game):
         piece_map = board.piece_map()
         num_queens = sum(1 for p in piece_map.values() if p.piece_type == chess.QUEEN)
 
-        if num_queens == 0: 
+        if num_queens == 0:
             return [True, math.ceil(move_counter/2), move_counter]
     return [False, 0, 0]
 
@@ -63,7 +63,7 @@ def player_color(game, username):
             return "BLACK"
         else:
             return "ERROR"
-        
+
 #handle missing accuracies - accuracy only shows for games
 # where you've used the game review feature on the site, but only free
 # for one use per day (unless you have premium)
@@ -85,13 +85,13 @@ def endgame_reached_eval(game, engine):
         pgn_io = io.StringIO(pgn_string)
         game = chess.pgn.read_game(pgn_io)
         board = game.board()
-        move_counter = 0 
+        move_counter = 0
         for move in game.mainline_moves():
             board.push(move)
             move_counter += 1
             if move_counter == move_endgame_reached:
                 #evaluate position
-                score = engine.analyse(board, chess.engine.Limit(time=0.1))["score"]
+                score = engine.analyse(board, engine.Limit(time=0.1))["score"]
 
                 #getting the score eval from white's point of view
 
@@ -99,7 +99,7 @@ def endgame_reached_eval(game, engine):
                     return score.white().mate()  # mate in N (negative for black winning)
                 else:
                     return score.white().score()  # centipawns (negative for black winning)
-              
+
 
 
 # given an input of all the games,
@@ -121,12 +121,12 @@ def extract_fact_game(games, username, engine):
             "opening_eco": game["eco"],
             "endgame_reached": endgame_reached(game)[0],
             "move_endgame_reached": endgame_reached(game)[1],
-            "move_endgame_reached_eval": endgame_reached_eval(game, engine), 
+            "move_endgame_reached_eval": endgame_reached_eval(game, engine),
         }
         rows.append(row)
         counter +=1
         print(f"{counter} games added to dictionary")
-    return rows 
+    return rows
 
 def move_classification(eval_before, eval_after, game, username, move_colour):
     player_colour = player_color(game, username)
@@ -165,7 +165,7 @@ def move_classification(eval_before, eval_after, game, username, move_colour):
         return f"Player {category}"
     else:
         return f"Opponent {category}"
-    
+
 # helper function to determine if a move is during the endgame
 def is_endgame_move(move_count, game):
     # move number where endgame was reached (this one increments for
@@ -183,12 +183,12 @@ def is_endgame_move(move_count, game):
 # move that was actually played
 def best_move_evaluation(board, engine):
     # get best move
-    info = engine.analyse(board, chess.engine.Limit(depth=15))
+    info = engine.analyse(board, engine.Limit(depth=15))
     best_move = info["pv"][0]
     # push the move onto the board
     board.push(best_move)
     # evaluation after pushing best move
-    score = engine.analyse(board, chess.engine.Limit(time=0.1))["score"]
+    score = engine.analyse(board, engine.Limit(time=0.1))["score"]
     if score.is_mate():
         mate = score.white().mate()  # mate in N (negative for black winning)
         cp = 100000 - abs(mate)
@@ -223,12 +223,12 @@ def extract_fact_moves(games, username, engine):
                 move_colour = "white"
             else:
                 move_colour = "black"
-            
+
             # evaluate best move from stockfish (for calculating accuracy later)
             best_move_eval = best_move_evaluation(board, engine)
 
             #evaluate position before move has been made
-            score_before = engine.analyse(board, chess.engine.Limit(time=0.1))["score"]
+            score_before = engine.analyse(board, engine.Limit(time=0.1))["score"]
             if score_before.is_mate():
                 mate = score_before.white().mate()  # mate in N (negative for black winning)
                 cp = 100000 - abs(mate)
@@ -243,8 +243,8 @@ def extract_fact_moves(games, username, engine):
             move_counter += 1
 
             # evaluate position after move has been made
-            score_after = engine.analyse(board, chess.engine.Limit(time=0.1))["score"]
-     
+            score_after = engine.analyse(board, engine.Limit(time=0.1))["score"]
+
             if score_after.is_mate():
                 mate = score_after.white().mate() # mate in N (negative for black winning)
                 cp = 100000 - abs(mate)
@@ -271,4 +271,4 @@ def extract_fact_moves(games, username, engine):
             counter +=1
             print(f"{counter} moves added to dictionary, we're on game {game_counter}")
     engine.quit()
-    return rows 
+    return rows

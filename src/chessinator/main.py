@@ -27,7 +27,7 @@ games = extract.fetch_month_games(username, year, month, headers)
 move_table_dict = transform.extract_fact_moves(games,username, engine)
 
 # loads data into duckdb database
-con = duckdb.connect(r"C:\Users\isule\Documents\Code\Python\Training\de\duckdb_chess\chess.db")
+con = duckdb.connect(r"src/chessinator/chess.db")
 # load.load_df_to_duckdb(game_table_dict, "fact_games", con)
 load.load_df_to_duckdb(move_table_dict, "fact_moves", con)
 
